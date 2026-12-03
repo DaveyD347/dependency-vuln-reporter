@@ -1,0 +1,23 @@
+Scanned 33 packages in 3 lockfile(s) using offline OSV data (osv-data).
+Found 224 vulnerabilities in 27 packages: 17 critical, 65 high, 70 moderate, 10 low, 62 unrated
+
+  Critical django@3.2.4                                             34 adv  -> 5.2.17
+  Critical golang.org/x/crypto@v0.0.0-20201216223049-8b5274cf687f   26 adv  -> v0.58.1-0.20261009181718-2f1f834330b2
+  Critical certifi@2020.12.5                                         3 adv  -> 2026.10.18
+  Critical minimist@1.2.5                                            1 adv  -> 1.2.6
+  Critical pyyaml@5.3.1                                              1 adv  -> 5.4
+  High     golang.org/x/net@v0.0.0-20210226172049-e18ecbb05110      30 adv  -> v0.62.0
+  High     axios@0.21.1                                             24 adv  -> 0.33.0
+  High     urllib3@1.26.4                                           11 adv  -> 2.8.0
+  High     sqlparse@0.4.1                                            9 adv  -> 0.6.0
+  High     follow-redirects@1.14.0                                   5 adv  -> 1.16.0
+  High     jinja2@2.11.2                                             5 adv  -> 3.1.6
+  High     lodash@4.17.15                                            5 adv  -> 4.18.0
+  High     qs@6.7.0                                                  5 adv  -> 6.16.1
+  High     golang.org/x/text@v0.3.5                                  4 adv  -> v0.41.0
+  High     body-parser@1.19.0                                        3 adv  -> 1.20.9
+  … and 12 more packages (see the report)
+html report: docs/sample-report.html
+json report: docs/sample-report.json
+markdown report: docs/sample-report.md
+sarif report: docs/sample-report.sarif

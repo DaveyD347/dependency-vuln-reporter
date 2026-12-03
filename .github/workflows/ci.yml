@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        include:
+          - os: windows-latest
+            python: "3.13"
+          - os: macos-latest
+            python: "3.13"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - run: ruff check .
+      - run: ruff format --check .
+
+  live-scan:
+    name: Scan the demo app against the live OSV API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install .
+      - name: Scan
+        run: depvuln scan examples/demo-app --title "Demo app (live OSV API)" --html depvuln-report.html --json depvuln-report.json --sarif depvuln.sarif
+      - name: Expect the known-vulnerable demo to produce findings
+        run: |
+          python - <<'PY'
+          import json
+          doc = json.load(open("depvuln-report.json"))
+          ids = {f["id"] for f in doc["findings"]} | {a for f in doc["findings"] for a in f["aliases"]}
+          print(doc["summary"])
+          assert doc["data_source"] == "OSV.dev API"
+          assert doc["summary"]["findings"] >= 50, doc["summary"]
+          for cve in ("CVE-2021-23337", "CVE-2021-44906", "CVE-2020-14343"):  # lodash, minimist, PyYAML
+              assert cve in ids, cve
+          PY
+      - name: Gate works
+        run: |
+          if depvuln scan examples/demo-app -q --html /dev/null --fail-on critical; then
+            echo "expected exit code 1"; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: depvuln-report
+          path: |
+            depvuln-report.html
+            depvuln.sarif

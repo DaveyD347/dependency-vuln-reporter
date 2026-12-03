@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dependency-vuln-reporter"
+version = "1.0.0"
+description = "Scan npm, Python and Go lockfiles for known vulnerabilities using OSV.dev and produce a self-contained HTML report"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["security", "sca", "osv", "vulnerability", "dependencies", "npm", "pypi", "golang", "sarif", "devsecops"]
+authors = [{ name = "Dave Alexis" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.5"]
+
+[project.scripts]
+depvuln = "depvuln.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/DaveyD347/dependency-vuln-reporter"
+Issues = "https://github.com/DaveyD347/dependency-vuln-reporter/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+depvuln = ["report/*.css", "report/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["depvuln", "conftest"]
